@@ -1,45 +1,63 @@
-const lista = document.getElementById("listaLibros");
-const contador = document.getElementById("contador");
-const buscar = document.getElementById("buscar");
-let catalogo = [];
+const list = document.getElementById("computers");
+const counter = document.getElementById("counter");
+const search = document.getElementById("search");
+let catalog = [];
 
-function mostrarLibros(libros) {
-    lista.replaceChildren();
+function showItems(items) {
+    list.replaceChildren();
 
-    if (libros.length === 0) {
-        lista.textContent = "Sin coincidencias";
+    if (items.length === 0) {
+        list.textContent = "Sin coincidencias";
     }
 
-    libros.forEach(function (libro) {
-        const articulo = document.createElement("article");
-        articulo.classList.add("book");
+    items.forEach(function (item) {
+        const article = document.createElement("article");
+        article.classList.add("computer");
 
-        const titulo = document.createElement("h3");
-        const descripcion = document.createElement("p");
+        const name = document.createElement("h3");
+        const description = document.createElement("p");
+        const price = document.createElement("span");
 
-        titulo.textContent = libro.titulo;
-        descripcion.textContent = libro.descripcion;
+        name.textContent = item.nombre;
+        description.textContent = item.descripcion;
+        price.textContent = item.precio + " €";
 
-        articulo.appendChild(titulo);
-        articulo.appendChild(descripcion);
-        lista.appendChild(articulo);
+        article.appendChild(name);
+        article.appendChild(description);
+        article.appendChild(price);
+        list.appendChild(article);
     });
 
-    contador.textContent = "Coincidencias: " + libros.length;
+    counter.textContent = "Coincidencias: " + items.length;
 }
 
-function cargarLibros(datos) {
-    catalogo = datos;
-    mostrarLibros(catalogo);
+async function loadCatalog() {
+    try {
+        const response = await fetch("/equipos");
+        if (!response.ok) {
+            throw new Error("HTTP error: " + response.status);
+        }
+
+        const data = await response.json();
+        catalog = data;
+        showItems(catalog);
+    } catch (error) {
+        console.error("Error loading equipment:", error);
+        list.textContent = "Error al cargar los equipos";
+        counter.textContent = "Coincidencias: 0";
+    }
 }
 
-buscar.addEventListener("input", function () {
-    const termino = buscar.value.trim().toLowerCase();
-    const coincidencias = catalogo.filter(function (libro) {
-        return libro.titulo.toLowerCase().includes(termino);
+search.addEventListener("input", function () {
+    const term = search.value.trim().toLowerCase();
+    const matches = catalog.filter(function (item) {
+        return (
+            item.nombre.toLowerCase().includes(term) ||
+            item.descripcion.toLowerCase().includes(term)
+        );
     });
 
-    mostrarLibros(coincidencias);
+    showItems(matches);
 });
 
-cargarLibros(libros);
+loadCatalog();
