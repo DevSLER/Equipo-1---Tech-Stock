@@ -46,11 +46,11 @@ equipos = [
 ]
 
 @app.get("/")
-def inicio():
+def home():
     return FileResponse(BASE_DIR / "index.html")
 
 @app.get("/styles.css")
-def estilos():
+def styles():
     return FileResponse(BASE_DIR / "styles.css", media_type="text/css")
 
 @app.get("/script.js")
@@ -58,5 +58,5 @@ def javascript():
     return FileResponse(BASE_DIR / "script.js", media_type="application/javascript")
 
 @app.get("/equipos")
-def obtener_equipos():
+def obtain_teams():
     return equipos
