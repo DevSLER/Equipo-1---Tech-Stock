@@ -52,12 +52,13 @@ equipos = [
     },
 ]
 
-
+# Para el post, creamos una clase para cada equipo.
 class EquipoNuevo(BaseModel):
     nombre: str = Field(min_length=1)
     descripcion: str = Field(min_length=1)
     precio: float = Field(gt=0)
     imagen: str = ""
+
 
 @app.get("/")
 def home():
@@ -71,18 +72,21 @@ def styles():
 def javascript():
     return FileResponse(BASE_DIR / "script.js", media_type="application/javascript")
 
-@app.get("/equipos")
+@app.get("/items")
 def obtain_teams():
     return equipos
 
-
-@app.post("/equipos", status_code=201)
+# Status_code indica que si todo sale bien, devuelva un 201 (Creado)
+@app.post("/items", status_code=201)
+# equipo: EquipoNuevo valida que el JSON recibido en la petición cumpla el modelo EquipoNuevo
 def add_equipment(equipo: EquipoNuevo):
     nombre = equipo.nombre.strip()
     descripcion = equipo.descripcion.strip()
+    # Prevención de errores
     if not nombre or not descripcion:
         raise HTTPException(status_code=422, detail="Name and description are required.")
 
+    # Se crea el diccionario del nuevo equipo con los datos limpios y un ID autoincremental
     nuevo_equipo = {
         "id": max(item["id"] for item in equipos) + 1,
         "nombre": nombre,
@@ -90,5 +94,6 @@ def add_equipment(equipo: EquipoNuevo):
         "precio": equipo.precio,
         "imagen": equipo.imagen.strip(),
     }
+    # Se añade nuevo_equipo a la lista en memoria y se devuelve como respuesta JSON
     equipos.append(nuevo_equipo)
     return nuevo_equipo

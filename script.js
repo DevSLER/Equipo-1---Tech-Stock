@@ -43,7 +43,7 @@ function showItems(items) {
 
 async function loadCatalog() {
     try {
-        const response = await fetch("/equipos");
+        const response = await fetch("/items");
         if (!response.ok) {
             throw new Error("HTTP error: " + response.status);
         }
@@ -83,7 +83,7 @@ partForm.addEventListener("submit", async function (event) {
     };
 
     try {
-        const response = await fetch("/equipos", {
+        const response = await fetch("/items", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(newPart)
