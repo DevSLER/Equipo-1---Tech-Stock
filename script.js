@@ -1,13 +1,15 @@
 const list = document.getElementById("computers");
 const counter = document.getElementById("counter");
 const search = document.getElementById("search");
+const partForm = document.getElementById("part-form");
+const partStatus = document.getElementById("part-status");
 let catalog = [];
 
 function showItems(items) {
     list.replaceChildren();
 
     if (items.length === 0) {
-        list.textContent = "Sin coincidencias";
+        list.textContent = "No parts found.";
     }
 
     items.forEach(function (item) {
@@ -22,13 +24,21 @@ function showItems(items) {
         description.textContent = item.descripcion;
         price.textContent = item.precio + " €";
 
+        if (item.imagen) {
+            const image = document.createElement("img");
+            image.classList.add("computer-image");
+            image.src = item.imagen;
+            image.alt = item.nombre;
+            image.loading = "lazy";
+            article.appendChild(image);
+        }
         article.appendChild(name);
         article.appendChild(description);
         article.appendChild(price);
         list.appendChild(article);
     });
 
-    counter.textContent = "Coincidencias: " + items.length;
+    counter.textContent = "Parts found: " + items.length;
 }
 
 async function loadCatalog() {
@@ -42,9 +52,9 @@ async function loadCatalog() {
         catalog = data;
         showItems(catalog);
     } catch (error) {
-        console.error("Error loading equipment:", error);
-        list.textContent = "Error al cargar los equipos";
-        counter.textContent = "Coincidencias: 0";
+        console.error("Error while loading the parts catalog:", error);
+        list.textContent = "Couldn't load the catalog. Please try again later.";
+        counter.textContent = "Parts found: 0";
     }
 }
 
@@ -58,6 +68,38 @@ search.addEventListener("input", function () {
     });
 
     showItems(matches);
+});
+
+partForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    partStatus.textContent = "Adding part...";
+
+    const formData = new FormData(partForm);
+    const newPart = {
+        nombre: formData.get("name").trim(),
+        descripcion: formData.get("description").trim(),
+        precio: Number(formData.get("price")),
+        imagen: formData.get("image").trim()
+    };
+
+    try {
+        const response = await fetch("/equipos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newPart)
+        });
+        if (!response.ok) {
+            throw new Error("HTTP error: " + response.status);
+        }
+
+        catalog.push(await response.json());
+        showItems(catalog);
+        partForm.reset();
+        partStatus.textContent = "Part added to the catalog.";
+    } catch (error) {
+        console.error("Error adding part:", error);
+        partStatus.textContent = "Couldn't add the part. Please try again.";
+    }
 });
 
 loadCatalog();
